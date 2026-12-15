@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Product } from './product.model';
 import { CreateProductInput } from './create-product.input';
 import type { IProductsRepository } from './products.repository';
@@ -21,7 +21,10 @@ export class ProductsService {
   }
 
   create(input: CreateProductInput): Product {
-    return this.repo.create(input);
+    const nombre = input.name.trim();
+    const existe = this.repo.findAll().some((p) => p.name.toLowerCase() === nombre.toLowerCase());
+    if (existe) throw new ConflictException(`El producto "${nombre}" ya existe`);
+    return this.repo.create({ ...input, name: nombre });
   }
 
   updateStock(id: number, stock: number): Product {
