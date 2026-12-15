@@ -22,6 +22,7 @@ export class ProductsService {
 
   create(input: CreateProductInput): Product {
     const nombre = input.name.trim();
+    if (!nombre) throw new BadRequestException('El nombre es obligatorio');
     const existe = this.repo.findAll().some((p) => p.name.toLowerCase() === nombre.toLowerCase());
     if (existe) throw new ConflictException(`El producto "${nombre}" ya existe`);
     return this.repo.create({ ...input, name: nombre });
